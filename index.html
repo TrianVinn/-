@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f5f0eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Копилка" />
+  <title>Копилка</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: #f5f0eb;
+      color: #4a4440;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 56px 24px 52px;
+    }
+
+    /* TOP */
+    .top { text-align: center; }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #b5a89e;
+      margin-bottom: 14px;
+    }
+
+    .amount {
+      font-size: 68px;
+      font-weight: 300;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #4a4440;
+      transition: transform 0.12s ease;
+    }
+
+    .amount.pop { transform: scale(1.05); }
+
+    .currency {
+      font-size: 32px;
+      font-weight: 300;
+      color: #b5a89e;
+    }
+
+    .presses {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #c9bdb5;
+      letter-spacing: 1px;
+    }
+
+    /* BIG BUTTON */
+    .big-btn {
+      width: 300px;
+      height: 160px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      background: #d4c5bc;
+      box-shadow:
+        8px 8px 20px #c4b5ac,
+        -8px -8px 20px #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .big-btn:active {
+      transform: scale(0.95);
+      box-shadow:
+        4px 4px 10px #c4b5ac,
+        -4px -4px 10px #ffffff;
+    }
+
+    .big-btn .plus {
+      font-size: 52px;
+      font-weight: 200;
+      color: #7a6c65;
+      line-height: 1;
+    }
+
+    .big-btn .step-label {
+      font-size: 15px;
+      font-weight: 400;
+      color: #9a8c85;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* BOTTOM */
+    .bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .mode-wrap {
+      display: flex;
+      gap: 8px;
+      background: #ede8e3;
+      padding: 5px;
+      border-radius: 50px;
+      box-shadow: inset 2px 2px 6px #d8d3ce, inset -2px -2px 6px #ffffff;
+    }
+
+    .mode-btn {
+      padding: 10px 26px;
+      border: none;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      color: #b5a89e;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-btn.active {
+      background: #f5f0eb;
+      color: #6a5c55;
+      box-shadow: 3px 3px 8px #d8d3ce, -3px -3px 8px #ffffff;
+    }
+
+    /* RESET — кастомный диалог вместо confirm() */
+    .reset-btn {
+      background: transparent;
+      border: none;
+      color: #c9bdb5;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      transition: color 0.2s;
+    }
+    .reset-btn:active { color: #c4877a; }
+
+    /* Overlay dialog */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(245,240,235,0.85);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .overlay.show { display: flex; }
+
+    .dialog {
+      background: #f5f0eb;
+      border-radius: 24px;
+      padding: 32px 28px 24px;
+      text-align: center;
+      box-shadow: 12px 12px 30px #d8d3ce, -6px -6px 20px #ffffff;
+      width: 280px;
+    }
+
+    .dialog p {
+      font-size: 16px;
+      color: #6a5c55;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .dialog-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dialog-btns button {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-cancel {
+      background: #ede8e3;
+      color: #9a8c85;
+      box-shadow: 3px 3px 8px #d8d3ce, -3px -3px 8px #ffffff;
+    }
+
+    .btn-confirm {
+      background: #e8c8c2;
+      color: #8a5a55;
+      box-shadow: 3px 3px 8px #d4b4ae, -3px -3px 8px #ffffff;
+    }
+
+    /* Float note */
+    .float-note {
+      position: fixed;
+      top: 45%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(212,197,188,0.7);
+      color: #6a5c55;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 400;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .float-note.show {
+      animation: floatUp 0.7s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translateX(-50%) translateY(0); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-50px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="label">Накоплено</div>
+    <div class="amount" id="amount">0.00 <span class="currency">€</span></div>
+    <div class="presses" id="presses">нажатий: 0</div>
+  </div>
+
+  <button class="big-btn" id="mainBtn">
+    <span class="plus">+</span>
+    <span class="step-label" id="stepLabel">0.45 €</span>
+  </button>
+
+  <div class="bottom">
+    <div class="mode-wrap">
+      <button class="mode-btn active" id="btn045">0.45 €</button>
+      <button class="mode-btn" id="btn075">0.75 €</button>
+    </div>
+    <button class="reset-btn" id="resetBtn">сбросить</button>
+  </div>
+
+  <!-- Кастомный диалог -->
+  <div class="overlay" id="overlay">
+    <div class="dialog">
+      <p>Сбросить всё накопленное?</p>
+      <div class="dialog-btns">
+        <button class="btn-cancel" id="cancelBtn">Отмена</button>
+        <button class="btn-confirm" id="confirmBtn">Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="float-note" id="floatNote"></div>
+
+  <script>
+    let total   = parseFloat(localStorage.getItem('total')   || '0');
+    let presses = parseInt(  localStorage.getItem('presses') || '0');
+    let step    = parseFloat(localStorage.getItem('step')    || '0.45');
+
+    const amountEl  = document.getElementById('amount');
+    const pressesEl = document.getElementById('presses');
+    const stepLabel = document.getElementById('stepLabel');
+    const floatNote = document.getElementById('floatNote');
+    const mainBtn   = document.getElementById('mainBtn');
+    const overlay   = document.getElementById('overlay');
+
+    function render() {
+      amountEl.innerHTML = total.toFixed(2) + ' <span class="currency">€</span>';
+      pressesEl.textContent = 'нажатий: ' + presses;
+      stepLabel.textContent = step.toFixed(2) + ' €';
+      document.getElementById('btn045').classList.toggle('active', step === 0.45);
+      document.getElementById('btn075').classList.toggle('active', step === 0.75);
+    }
+
+    function addAmount() {
+      total = Math.round((total + step) * 100) / 100;
+      presses++;
+      localStorage.setItem('total', total);
+      localStorage.setItem('presses', presses);
+
+      amountEl.classList.remove('pop');
+      void amountEl.offsetWidth;
+      amountEl.classList.add('pop');
+      setTimeout(() => amountEl.classList.remove('pop'), 150);
+
+      floatNote.textContent = '+' + step.toFixed(2) + ' €';
+      floatNote.classList.remove('show');
+      void floatNote.offsetWidth;
+      floatNote.classList.add('show');
+
+      render();
+    }
+
+    function setMode(val) {
+      step = val;
+      localStorage.setItem('step', step);
+      render();
+    }
+
+    // Events
+    mainBtn.addEventListener('click', addAmount);
+
+    document.getElementById('btn045').addEventListener('click', () => setMode(0.45));
+    document.getElementById('btn075').addEventListener('click', () => setMode(0.75));
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      overlay.classList.add('show');
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      overlay.classList.remove('show');
+    });
+
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      total = 0; presses = 0;
+      localStorage.setItem('total', '0');
+      localStorage.setItem('presses', '0');
+      overlay.classList.remove('show');
+      render();
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('show');
+    });
+
+    render();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
